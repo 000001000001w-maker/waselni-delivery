@@ -176,7 +176,7 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         ProductQuantityTile(
-          title: 'أسطوانة غاز', subtitle: 'أسطوانة غاز إضافية', icon: Icons.gas_meter_rounded,
+          title: 'أسطوانة غاز', subtitle: 'أسطوانة غاز إضافية', icon: Icons.local_gas_station_rounded,
           quantity: cart['أسطوانة غاز'] ?? 0,
           onChanged: (v) => onCart('أسطوانة غاز', v),
         ),
