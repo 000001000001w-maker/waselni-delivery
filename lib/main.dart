@@ -41,10 +41,9 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
-  String service = 'غاز';
+  final Map<String, int> cart = {'جرة غاز': 0, 'أسطوانة غاز': 0, 'عبوة مياه': 0};
   String phone = '';
   String address = 'حدد موقع التوصيل';
-  int quantity = 1;
   bool hasOrder = false;
   String orderStatus = 'بانتظار التأكيد';
 
@@ -57,6 +56,10 @@ class _MainShellState extends State<MainShell> {
   void placeOrder() {
     if (phone.trim().length < 8) {
       showMessage('أدخل رقم هاتف صحيح أولاً');
+      return;
+    }
+    if (cart.values.every((q) => q == 0)) {
+      showMessage('أضف منتجاً واحداً على الأقل إلى السلة');
       return;
     }
     if (address == 'حدد موقع التوصيل') {
@@ -77,15 +80,15 @@ class _MainShellState extends State<MainShell> {
       HomePage(
         phone: phone,
         address: address,
-        service: service,
-        quantity: quantity,
+        cart: cart,
+        onCart: (name, count) => setState(() => cart[name] = count),
         onPhone: (v) => setState(() => phone = v),
         onAddress: (v) => setState(() => address = v),
         onService: (v) => setState(() => service = v),
         onQuantity: (v) => setState(() => quantity = v),
         onOrder: placeOrder,
       ),
-      OrdersPage(hasOrder: hasOrder, service: service, quantity: quantity, status: orderStatus),
+      OrdersPage(hasOrder: hasOrder, cart: Map<String, int>.from(cart), status: orderStatus),
       MapPage(address: address, onAddress: (v) => setState(() => address = v)),
       AccountPage(phone: phone, onPhone: (v) => setState(() => phone = v)),
       const SettingsPage(),
@@ -110,16 +113,15 @@ class _MainShellState extends State<MainShell> {
 }
 
 class HomePage extends StatelessWidget {
-  final String phone, address, service;
-  final int quantity;
-  final ValueChanged<String> onPhone, onAddress, onService;
-  final ValueChanged<int> onQuantity;
+  final String phone, address;
+  final Map<String, int> cart;
+  final ValueChanged<String> onPhone, onAddress;
+  final void Function(String, int) onCart;
   final VoidCallback onOrder;
 
   const HomePage({
-    super.key, required this.phone, required this.address, required this.service,
-    required this.quantity, required this.onPhone, required this.onAddress,
-    required this.onService, required this.onQuantity, required this.onOrder,
+    super.key, required this.phone, required this.address, required this.cart,
+    required this.onPhone, required this.onAddress, required this.onCart, required this.onOrder,
   });
 
   @override
@@ -165,13 +167,27 @@ class HomePage extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 23),
-        const SectionTitle('اختر الخدمة', subtitle: 'ما الذي تحتاج إلى توصيله؟'),
+        const SectionTitle('سلة المنتجات', subtitle: 'أضف أكثر من نوع وكمية في نفس الطلب'),
         const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: ServiceTile(title: 'جرة غاز', subtitle: 'غاز منزلي', icon: Icons.propane_tank_rounded, selected: service == 'غاز', onTap: () => onService('غاز'))),
-          const SizedBox(width: 12),
-          Expanded(child: ServiceTile(title: 'مياه', subtitle: 'مياه للشرب', icon: Icons.water_drop_rounded, selected: service == 'مياه', onTap: () => onService('مياه'))),
-        ]),
+        ProductQuantityTile(
+          title: 'جرة غاز', subtitle: 'جرة غاز منزلية', icon: Icons.propane_tank_rounded,
+          quantity: cart['جرة غاز'] ?? 0,
+          onChanged: (v) => onCart('جرة غاز', v),
+        ),
+        const SizedBox(height: 9),
+        ProductQuantityTile(
+          title: 'أسطوانة غاز', subtitle: 'أسطوانة غاز إضافية', icon: Icons.gas_meter_rounded,
+          quantity: cart['أسطوانة غاز'] ?? 0,
+          onChanged: (v) => onCart('أسطوانة غاز', v),
+        ),
+        const SizedBox(height: 9),
+        ProductQuantityTile(
+          title: 'عبوة مياه', subtitle: 'مياه للشرب', icon: Icons.water_drop_rounded,
+          quantity: cart['عبوة مياه'] ?? 0,
+          onChanged: (v) => onCart('عبوة مياه', v),
+        ),
+        const SizedBox(height: 12),
+        CartSummary(cart: cart),
         const SizedBox(height: 23),
         const SectionTitle('تفاصيل الطلب', subtitle: 'أدخل بيانات التوصيل'),
         const SizedBox(height: 11),
@@ -238,11 +254,66 @@ class HomePage extends StatelessWidget {
   }
 }
 
+class ProductQuantityTile extends StatelessWidget {
+  final String title, subtitle;
+  final IconData icon;
+  final int quantity;
+  final ValueChanged<int> onChanged;
+  const ProductQuantityTile({super.key, required this.title, required this.subtitle, required this.icon, required this.quantity, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: quantity > 0 ? brandGreen : const Color(0xFFE3ECE5), width: quantity > 0 ? 1.6 : 1)),
+    child: Row(children: [
+      Container(width: 43, height: 43, decoration: BoxDecoration(color: const Color(0xFFEAF6ED), borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: darkGreen, size: 25)),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: ink)),
+        Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black45)),
+      ])),
+      IconButton(
+        visualDensity: VisualDensity.compact,
+        onPressed: quantity > 0 ? () => onChanged(quantity - 1) : null,
+        icon: const Icon(Icons.remove_circle_outline, color: brandGreen),
+      ),
+      SizedBox(width: 22, child: Text('$quantity', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+      IconButton(
+        visualDensity: VisualDensity.compact,
+        onPressed: () => onChanged(quantity + 1),
+        icon: const Icon(Icons.add_circle, color: brandGreen),
+      ),
+    ]),
+  );
+}
+
+class CartSummary extends StatelessWidget {
+  final Map<String, int> cart;
+  const CartSummary({super.key, required this.cart});
+  @override
+  Widget build(BuildContext context) {
+    final count = cart.values.fold<int>(0, (sum, value) => sum + value);
+    final selected = cart.entries.where((e) => e.value > 0).length;
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(color: const Color(0xFFEAF6ED), borderRadius: BorderRadius.circular(16)),
+      child: Row(children: [
+        const Icon(Icons.shopping_basket_outlined, color: darkGreen, size: 25),
+        const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('ملخص السلة', style: TextStyle(fontWeight: FontWeight.bold, color: darkGreen)),
+          Text('$selected أنواع منتجات • $count قطعة بالمجموع', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        ])),
+        const Icon(Icons.check_circle, color: brandGreen),
+      ]),
+    );
+  }
+}
+
 class OrdersPage extends StatelessWidget {
   final bool hasOrder;
-  final String service, status;
-  final int quantity;
-  const OrdersPage({super.key, required this.hasOrder, required this.service, required this.quantity, required this.status});
+  final Map<String, int> cart;
+  final String status;
+  const OrdersPage({super.key, required this.hasOrder, required this.cart, required this.status});
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
@@ -262,8 +333,7 @@ class OrdersPage extends StatelessWidget {
             Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFFFF2D8), borderRadius: BorderRadius.circular(20)), child: Text(status, style: const TextStyle(fontSize: 10, color: Color(0xFF946000)))),
           ]),
           const Divider(height: 28),
-          DetailRow(label: 'الخدمة', value: service),
-          DetailRow(label: 'الكمية', value: '$quantity'),
+          ...cart.entries.where((e) => e.value > 0).map((e) => DetailRow(label: e.key, value: 'الكمية: ${e.value}')),
           const DetailRow(label: 'حالة الطلب', value: 'طلب تجريبي - لا يوجد سائق مرتبط'),
           const SizedBox(height: 10),
           const Text('سيتم تفعيل ربط الطلبات بالسائقين وتتبع التوصيل عند إضافة الخادم ونظام السائقين.', style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.5)),
