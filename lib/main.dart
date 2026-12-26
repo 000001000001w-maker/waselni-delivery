@@ -84,8 +84,6 @@ class _MainShellState extends State<MainShell> {
         onCart: (name, count) => setState(() => cart[name] = count),
         onPhone: (v) => setState(() => phone = v),
         onAddress: (v) => setState(() => address = v),
-        onService: (v) => setState(() => service = v),
-        onQuantity: (v) => setState(() => quantity = v),
         onOrder: placeOrder,
       ),
       OrdersPage(hasOrder: hasOrder, cart: Map<String, int>.from(cart), status: orderStatus),
@@ -208,19 +206,6 @@ class HomePage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 13),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE4ECE6))),
-          child: Row(children: [
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('الكمية', style: TextStyle(fontWeight: FontWeight.bold, color: ink)),
-              Text('حدد عدد الوحدات المطلوبة', style: TextStyle(fontSize: 11, color: Colors.black45)),
-            ])),
-            IconButton(onPressed: quantity > 1 ? () => onQuantity(quantity - 1) : null, icon: const Icon(Icons.remove_circle_outline, color: brandGreen)),
-            Text('$quantity', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            IconButton(onPressed: () => onQuantity(quantity + 1), icon: const Icon(Icons.add_circle, color: brandGreen)),
-          ]),
-        ),
         const SizedBox(height: 18),
         SizedBox(
           height: 56,
