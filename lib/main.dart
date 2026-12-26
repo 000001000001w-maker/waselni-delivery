@@ -41,7 +41,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
-  final Map<String, int> cart = {'جرة غاز': 0, 'أسطوانة غاز': 0, 'عبوة مياه': 0};
+  final Map<String, int> cart = {'أسطوانة غاز': 0, 'عبوة مياه': 0};
   String phone = '';
   String address = 'حدد موقع التوصيل';
   bool hasOrder = false;
@@ -169,12 +169,6 @@ class HomePage extends StatelessWidget {
         const SizedBox(height: 23),
         const SectionTitle('سلة المنتجات', subtitle: 'أضف أكثر من نوع وكمية في نفس الطلب'),
         const SizedBox(height: 12),
-        ProductQuantityTile(
-          title: 'جرة غاز', subtitle: 'جرة غاز منزلية', icon: Icons.propane_tank_rounded,
-          quantity: cart['جرة غاز'] ?? 0,
-          onChanged: (v) => onCart('جرة غاز', v),
-        ),
-        const SizedBox(height: 9),
         ProductQuantityTile(
           title: 'أسطوانة غاز', subtitle: 'أسطوانة غاز إضافية', icon: Icons.local_gas_station_rounded,
           quantity: cart['أسطوانة غاز'] ?? 0,
