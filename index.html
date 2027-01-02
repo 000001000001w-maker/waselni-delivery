@@ -26,6 +26,12 @@
 <section id="driverPage" class="page">
 <button class="backbtn" onclick="exitRole()">← تغيير نوع الدخول</button>
 <section class="hero"><h1>لوحة الموزّع 🚚</h1><p>أهلاً بك. من هنا تدير جاهزية سيارتك وتتابع طلبات الزبائن.</p><span class="pill">حساب موزّع - معاينة</span></section>
+<div class="section"><h2>بيانات موزّع الغاز</h2><span class="hint">بيانات التواصل والسكن</span></div>
+<section class="panel">
+<div class="field"><label for="driverPhone">رقم الهاتف</label><input id="driverPhone" type="tel" inputmode="tel" placeholder="07XXXXXXXX" autocomplete="tel"></div>
+<div class="field"><label for="driverAddress">عنوان السكن</label><input id="driverAddress" type="text" placeholder="المحافظة، المنطقة، الشارع أو أقرب معلم" autocomplete="street-address"></div>
+<p class="note">هذه البيانات للمعاينة حالياً، ولن تُرسل أو تُحفظ في حساب فعلي قبل ربط قاعدة البيانات.</p>
+</section>
 <div class="section"><h2>حالة السيارة</h2></div>
 <section class="panel"><div class="driver-status"><div><b id="driverAvailability">متاح لاستقبال الطلبات</b><div class="hint">فعّل الحالة عندما تكون جاهزاً للتوصيل</div></div><button id="availabilityBtn" onclick="toggleAvailability()">متاح</button></div></section>
 <div class="section"><h2>طلبات قريبة منك</h2><span class="hint">مثال توضيحي</span></div>
